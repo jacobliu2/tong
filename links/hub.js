@@ -14,6 +14,9 @@
     if (o.href) o.href = o.href.replace('{ask}', q);
     if (o.menu) o.menu.forEach(function (m) { m.href = m.href.replace('{ask}', q); });
   });
+  ((HUB.mobile && HUB.mobile.objects) || []).forEach(function (s) {
+    if (s.ask && s.href) s.href = s.href.replace('{ask}', encodeURIComponent(s.ask));
+  });
 
   var doc = document;
   var stage = doc.getElementById('stage');
@@ -224,10 +227,8 @@
     window.addEventListener('scroll', function () { if (openBtn) positionSub(openBtn); }, { passive: true });
   }
 
-  /* ══ 2. 모바일 족자 ═════════════════════════════════════ */
-  var onScroll = {};
-  if (scrollhub) {
-    var sx = HUB.SCROLL_X;
+  /* ══ 2. 모바일 장면 ═════════════════════════════════════ */
+  if (scrollhub && HUB.mobile) {
     var sheet = null, sheetBtn = null;
     function closeSheet() {
       if (!sheet || sheet.hidden) return;
@@ -259,7 +260,7 @@
       s.menu.forEach(function (m) {
         if (m.group) { ul.appendChild(el('li', { class: 'sheet-g', 'aria-hidden': 'true', text: m.group })); }
         var at = linkAttrs(m.href, m.external);
-        at['data-hub-obj'] = s.obj || 'scroll'; at['data-hub-menu'] = s.label + ' > ' + m.label;
+        at['data-hub-obj'] = 'm:' + (s.obj || 'scroll'); at['data-hub-menu'] = s.label + ' > ' + m.label;
         var a = el('a', at, '<b>' + esc(m.label) + '</b>' + (m.desc ? '<span>' + esc(m.desc) + '</span>' : ''));
         if (at.target) a.setAttribute('aria-label', m.label + ' (새 창)');
         a.addEventListener('click', function () { setTimeout(closeSheet, 0); });
@@ -270,26 +271,34 @@
       sheet.hidden = false; doc.documentElement.classList.add('sheet-open');
       box.scrollTop = 0; var f = sheet.querySelector('ul a'); if (f) f.focus({ preventScroll: true });
     }
-    var hotStyle = function (s) { return 'left:' + sx[0] + '%;width:' + sx[1] + '%;top:' + s.top + '%;height:' + s.height + '%'; };
-    HUB.scroll.forEach(function (s) {
+    /* 모바일 장면: 사물마다 터치 영역 + 강조점(+ 이름표). 한 번 누르면 바로 이동 */
+    var M = HUB.mobile;
+    if (M.labels) scrollhub.classList.add('with-labels');
+    M.objects.forEach(function (s) {
+      var h = s.hit, d = s.dot || [h[0] + h[2] / 2, h[1] + h[3] / 2];
+      var style = 'left:' + h[0] + '%;top:' + h[1] + '%;width:' + h[2] + '%;height:' + h[3] + '%';
+      var node;
       if (s.menu) {
-        s.menu.forEach(function (m) { onScroll[m.href] = true; });
-        var b = el('button', { type: 'button', class: 'hot', style: hotStyle(s), 'aria-haspopup': 'dialog',
+        node = el('button', { type: 'button', class: 'hot', style: style, 'aria-haspopup': 'dialog',
           'aria-expanded': 'false', 'aria-controls': 'hub-sheet', 'aria-label': s.label + ' (선택 메뉴 ' + s.menu.length + '개)' });
-        b.addEventListener('click', function () { openSheet(b, s); });
-        scrollhub.appendChild(b);
-        return;
+        node.addEventListener('click', function () { openSheet(node, { label: s.label, obj: s.id, menu: s.menu }); });
+      } else {
+        var at = linkAttrs(s.href, s.external);
+        at.class = 'hot'; at.style = style;
+        at['aria-label'] = s.label + (at.target ? ' (새 창)' : '');
+        at['data-hub-obj'] = 'm:' + s.id; at['data-hub-menu'] = s.label;
+        node = el('a', at);
       }
-      onScroll[s.href] = true;
-      var at = linkAttrs(s.href, s.external);
-      at.class = 'hot';
-      at['aria-label'] = s.label + (at.target ? ' (새 창)' : '');
-      at['data-hub-obj'] = 'scroll'; at['data-hub-menu'] = s.label;
-      at.style = hotStyle(s);
-      scrollhub.appendChild(el('a', at));
+      scrollhub.appendChild(node);
+      if (s.hidden) return;   /* 히든: 점·이름표 없이 누르기만 */
+      /* 강조점과 이름표는 그림 좌표에 따로 둔다(터치 영역과 무관) */
+      var mark = el('span', { class: 'mdot-wrap a-' + (s.anchor || 'c'), 'aria-hidden': 'true',
+        style: 'left:' + d[0] + '%;top:' + d[1] + '%' });
+      mark.appendChild(el('i', { class: 'mdot' }));
+      if (M.labels) mark.appendChild(el('em', { class: 'mlabel', text: s.label }));
+      scrollhub.appendChild(mark);
     });
 
-    /* 족자에 없는 목적지 → '더 둘러보기' (중앙 설정에서 자동 수집) */
   }
 
   /* ══ 3. 전체 메뉴 목록 (키보드 건너뛰기 · 이미지 실패 시 대체 경로) ══ */

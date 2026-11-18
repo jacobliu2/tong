@@ -16,19 +16,12 @@
        dot     [x, y]  작은 강조점 위치(장면 대비 %). 없으면 사물 중앙
        ask     AI 고정 질문 (href의 {ask} 자리에 URL 인코딩되어 들어감)
 
-   ▸ scroll : 모바일 족자 이미지 위의 투명 링크.
-       족자 이미지에 글자가 그려져 있으므로 이미지와 같은 순서·같은 대상만 둔다.
-       [top, height] 은 족자 이미지 대비 % (가로 범위는 공통 SCROLL_X).
-       (족자: assets/chaekgado/mobile_scroll.webp, 941×1672)
-
-   ▸ 족자에 없는 메뉴는 모바일에서 족자 아래 '더 둘러보기'에 자동으로 나타난다.
-     (objects의 모든 목적지 중 scroll에 없는 것을 자동 수집)
+   ▸ mobile : 모바일 세로 서재 이미지 위의 사물. PC와 같은 방식(hit·dot·href·menu·ask).
+       PC와 달리 호버가 없으므로 한 번 누르면 바로 이동하고, menu면 아래 선택창이 뜬다.
 
    href 규칙: 내부 페이지는 '../폴더/' 슬래시형, 홈은 '../'.
    ════════════════════════════════════════════════════════════════ */
 window.TONG_HUB = {
-
-  SCROLL_X: [35, 47],   /* 족자 링크 가로 범위: left 35%, width 47% */
 
   objects: [
     { id:'books', label:'경영전환론', desc:'ABCDE·人營財産·오약으로 읽는 이론체계',
@@ -73,21 +66,30 @@ window.TONG_HUB = {
       hit:[85.4, 57, 13.2, 18.5], tip:'up', dot:[92, 71], href:'https://calendar.app.google/JuNuAFzf13dR8cS29', external:true }
   ],
 
-  /* 모바일 족자 — 이미지에 그려진 7개 메뉴와 1:1 (순서 변경 금지)
-     menu가 있는 줄은 누르면 아래에서 선택창이 올라온다. */
-  scroll: [
-    { label:'TONG 소개',  href:'../tong/',            top:25.06, height:6.22 },
-    { label:'경영전환론',  href:'../transformation/',  top:31.34, height:6.22 },
-    { label:'자가진단',    href:'../diagnosis/',       top:37.56, height:6.22 },
-    { label:'컨설팅',      href:'../consulting/',      top:43.84, height:6.16 },
-    { label:'LinkedIn',  href:'https://www.linkedin.com/in/bxlab', top:50.06, height:6.16, external:true },
-    { label:'Brunch',    href:'https://brunch.co.kr/@mansudang',   top:56.28, height:6.04, external:true },
-    { label:'상담·예약',   top:62.38, height:6.04,
-      menu:[
-        { label:'미팅 예약',    desc:'커피챗·미팅 일정 잡기',      href:'https://calendar.app.google/JuNuAFzf13dR8cS29', external:true },
-        { label:'상담 문의하기', desc:'상담 문의·회사소개서 요청', href:'../contact/' },
-        { label:'전화하기',     desc:'010-8999-6359',          href:'tel:+821089996359' },
-        { label:'이메일 보내기', desc:'jacobliu@workstong.com', href:'mailto:jacobliu@workstong.com' }
-      ] }
-  ]
+  /* 모바일 장면 — 세로 서재 이미지 위의 사물 6개 (assets/chaekgado/mobile_scene.webp, 1024×1536)
+     hit·dot은 이미지 대비 %. anchor는 이름표 정렬(c 가운데, l 왼쪽 붙임, r 오른쪽 붙임).
+     labels:false로 바꾸면 이름표 없이 강조점만 보인다. hidden:true면 점·이름표 없이 누르기만 된다. */
+  mobile: {
+    labels: false,
+    objects: [
+      { id:'scroll',   label:'경영전환론', hit:[43, 8.5, 33, 46],    dot:[59.5, 47],  href:'../transformation/' },
+      { id:'laptop',   label:'유영준이 궁금하다면?', hit:[30.5, 58.5, 36.5, 16.5], dot:[46, 71.3],
+        ask:'경영전환연구소의 유영준 소장에 대해 알려주고 나에게 어떤 도움을 줄 수 있는지 알려줘',
+        href:'https://chatgpt.com/?q={ask}', external:true },
+      { id:'portrait', label:'유영준이 궁금하다면?', hit:[83.5, 7.5, 16, 14.5], hidden:true,
+        ask:'경영전환연구소의 유영준 소장에 대해 알려주고 나에게 어떤 도움을 줄 수 있는지 알려줘',
+        href:'https://chatgpt.com/?q={ask}', external:true },
+      { id:'cardbox',  label:'링크드인',   hit:[0.5, 66, 20, 10.5],  dot:[10, 72.5], anchor:'l',
+        href:'https://www.linkedin.com/in/bxlab', external:true },
+      { id:'calendar', label:'미팅 예약', hit:[74, 61.5, 19.5, 8.5], dot:[84, 65.5],
+        href:'https://calendar.app.google/JuNuAFzf13dR8cS29', external:true },
+      { id:'phone',    label:'연락처', hit:[66.5, 69.5, 15, 7.5], dot:[73.8, 72.8],
+        menu:[
+          { label:'전화하기',     desc:'010-8999-6359',          href:'tel:+821089996359' },
+          { label:'이메일 보내기', desc:'jacobliu@workstong.com', href:'mailto:jacobliu@workstong.com' }
+        ] },
+      { id:'cup',      label:'브런치', hit:[82, 72.5, 17.5, 9],  dot:[91, 76.5], anchor:'r',
+        href:'https://brunch.co.kr/@mansudang', external:true }
+    ]
+  }
 };
