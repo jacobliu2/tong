@@ -78,3 +78,21 @@
 ## 7. GA4 통계 보기
 
 이벤트 이름 `link_hub_click`, 매개변수 `hub_object`(사물), `hub_menu`(메뉴), `link_type`(internal·external·contact), `link_destination`, `device_type`(pc·mobile). 보고서에서 매개변수별로 보려면 GA4 관리 → 맞춤 정의에서 위 다섯 개를 이벤트 범위 맞춤 측정기준으로 등록해야 한다. 개인 식별 정보는 보내지 않는다.
+
+## 8. 2026-11-18 변경 (PC 책가도)
+
+명공 방침: 회사 링크허브가 아니라 유영준 중심 링크허브(명함 QR 겸용).
+
+- 액자 → '내 AI에게 유영준 물어보기' 하위 메뉴(ChatGPT·Claude·Gemini). 고정 질문:
+  경영전환연구소의 유영준 소장에 대해 알려주고 나에게 어떤 도움을 줄 수 있는지 알려줘
+  - ChatGPT: https://chatgpt.com/?q=… / Claude: https://claude.ai/new?q=… / Gemini: https://www.google.com/search?udm=50&q=… (구글 AI 모드)
+  - 실측(2026-11-18, PC Chrome, 로그인 상태): ChatGPT·Claude는 질문이 입력된 채 열리고 전송은 방문자가 누름(두 서비스 모두 자동 전송을 막아 둠, Claude는 외부 프롬프트 주의 문구 표시). gemini.google.com/app?prompt=는 입력 안 됨 → 구글 AI 모드로 대체, 질문 입력과 답변까지 자동.
+  - 질문 복사 기능은 두지 않는다(명공 결정).
+- 서책 → 경영전환론 개요(/transformation/) 단일 연결
+- 펼쳐진 책 → 아카이브(/archive/) 단일 연결
+- 편지봉투 → 이메일(mailto), 스마트폰 → 전화(tel)
+- 모니터 표기 '링크드인'·'브런치', 설명 문구 삭제
+- 클릭 가능한 사물 13개에 작은 강조점(호버·포커스 시 사라짐). 위치는 hub-config.js의 dot
+- 페이지 제목·설명·구조화 데이터를 유영준 중심(ProfilePage + Person)으로 변경
+- /expert/는 링크허브 어디에서도 연결·참조하지 않는다(코드상으로만 존재하는 페이지로 둔다는 명공 방침, 페이지 자체는 손대지 않음)
+- PC 책가도에서 빠진 연결: /expert/, 오약, 용어사전, 경영전환 이야기, 고전 인사이트, 문제별 해법 7개, /contact/

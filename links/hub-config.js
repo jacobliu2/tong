@@ -13,6 +13,8 @@
        href    단일 목적지면 href 하나
        menu    복수 목적지면 [{label, desc, href}] 배열 → 작은 하위 메뉴
        external true면 새 창 (외부 사이트)
+       dot     [x, y]  작은 강조점 위치(장면 대비 %). 없으면 사물 중앙
+       ask     AI 질문 메뉴용 고정 질문 (menu href의 {ask} 자리에 URL 인코딩되어 들어감)
 
    ▸ scroll : 모바일 족자 이미지 위의 투명 링크.
        족자 이미지에 글자가 그려져 있으므로 이미지와 같은 순서·같은 대상만 둔다.
@@ -30,67 +32,52 @@ window.TONG_HUB = {
 
   objects: [
     { id:'books', label:'경영전환론', desc:'ABCDE·人營財産·오약으로 읽는 이론체계',
-      hit:[7.7, 11, 14.7, 22.5], tip:'down',
-      menu:[
-        { label:'경영전환론 개요', desc:'ABCDE 전환 사이클과 人營財産', href:'../transformation/' },
-        { label:'오약 五若',       desc:'기업의 상태를 읽는 다섯 언어',   href:'../transformation/oyak/' },
-        { label:'경영전환 용어사전', desc:'개념과 용어를 한곳에',         href:'../glossary/' }
-      ] },
+      hit:[7.7, 11, 14.7, 22.5], tip:'down', dot:[11.8, 29], href:'../transformation/' },
 
     { id:'dxai-book', label:'DX·AI', desc:'AI 기반 경영전환과 업무전환',
-      hit:[22.6, 14.5, 3.9, 19], tip:'down', href:'../dx-ai/' },
+      hit:[22.6, 14.5, 3.9, 19], tip:'down', dot:[24.3, 29], href:'../dx-ai/' },
 
     { id:'vase', label:'TONG 소개', desc:'경영전환연구소 통 TONG',
-      hit:[41.8, 10, 8.8, 23.5], tip:'down', href:'../tong/' },
+      hit:[41.8, 10, 8.8, 23.5], tip:'down', dot:[46.2, 29.5], href:'../tong/' },
 
-    { id:'frame', label:'전문가 프로필', desc:'유영준 소장 소개',
-      hit:[51.8, 11.3, 10.6, 22.4], tip:'down', href:'../expert/' },
+    { id:'frame', label:'내 AI에게 유영준 물어보기', desc:'ChatGPT · Claude · Gemini',
+      hit:[51.8, 11.3, 10.6, 22.4], tip:'down', dot:[57.1, 30.5],
+      ask:'경영전환연구소의 유영준 소장에 대해 알려주고 나에게 어떤 도움을 줄 수 있는지 알려줘',
+      menu:[
+        { label:'ChatGPT에게 물어보기', desc:'질문이 입력된 채 열립니다 · 전송만 누르면 답변',
+          href:'https://chatgpt.com/?q={ask}', external:true },
+        { label:'Claude에게 물어보기',  desc:'질문이 입력된 채 열립니다 · 전송만 누르면 답변',
+          href:'https://claude.ai/new?q={ask}', external:true },
+        { label:'Gemini에게 물어보기',  desc:'구글 AI 모드에서 바로 답변',
+          href:'https://www.google.com/search?udm=50&q={ask}', external:true }
+      ] },
 
-    { id:'monitor-left', label:'LinkedIn', desc:'일과 생각을 연결합니다 (새 창)',
-      hit:[33.7, 35.8, 18.6, 20], tip:'up', href:'https://www.linkedin.com/in/bxlab', external:true },
+    { id:'monitor-left', label:'링크드인',
+      hit:[33.7, 35.8, 18.6, 20], tip:'up', dot:[43, 52], href:'https://www.linkedin.com/in/bxlab', external:true },
 
-    { id:'monitor-right', label:'Brunch', desc:'일하는 사람의 생각과 기록 (새 창)',
-      hit:[52.4, 35.8, 20.2, 20], tip:'up', href:'https://brunch.co.kr/@mansudang', external:true },
+    { id:'monitor-right', label:'브런치',
+      hit:[52.4, 35.8, 20.2, 20], tip:'up', dot:[62.5, 52], href:'https://brunch.co.kr/@mansudang', external:true },
 
     { id:'open-book', label:'콘텐츠 서재', desc:'경영전환 이야기와 칼럼 아카이브',
-      hit:[10.6, 49, 22.4, 16.5], tip:'up',
-      menu:[
-        { label:'아카이브',         desc:'주제별 칼럼·해설',       href:'../archive/' },
-        { label:'경영전환 이야기',   desc:'재구성 사례와 FAQ',      href:'../story/' },
-        { label:'고전 경영 인사이트', desc:'연재',                 href:'../archive/series/classic-insight/' }
-      ] },
+      hit:[10.6, 49, 22.4, 16.5], tip:'up', dot:[21.7, 62.9], href:'../archive/' },
 
     { id:'brush-pot', label:'자가진단', desc:'경영전환 자가진단센터',
-      hit:[4.4, 43, 5.3, 30], tip:'up', href:'../diagnosis/' },
+      hit:[4.4, 43, 5.3, 30], tip:'up', dot:[7.1, 66], href:'../diagnosis/' },
 
     { id:'laptop', label:'홈페이지', desc:'경영전환연구소 통 TONG 홈',
-      hit:[35.3, 56.5, 22, 24.5], tip:'up', href:'../' },
+      hit:[35.3, 56.5, 22, 24.5], tip:'up', dot:[47.8, 71.7], href:'../' },
 
     { id:'teacup', label:'컨설팅', desc:'진단·경영전략 자문·전환 동행·AX',
-      hit:[59.6, 59.5, 9.9, 10.8], tip:'up', href:'../consulting/' },
+      hit:[59.6, 59.5, 9.9, 10.8], tip:'up', dot:[65.3, 67.6], href:'../consulting/' },
 
-    { id:'documents', label:'문제별 해법', desc:'기업이 마주한 문제별 원인과 개선 방법',
-      hit:[57.5, 76.5, 25.5, 13.5], tip:'up',
-      menu:[
-        { label:'문제별 해법 전체',        desc:'한눈에 보기',            href:'../solutions/' },
-        { label:'대표 의존형 조직 개선',     desc:'원인·진단·실행 방법',     href:'../solutions/ceo-dependent-organization/' },
-        { label:'직무·권한·책임(R&R) 정리', desc:'직원 10~50명 기업',      href:'../solutions/roles-and-responsibilities/' },
-        { label:'영업 프로세스·CRM 개선',   desc:'진단부터 정착까지',       href:'../solutions/sales-process-crm/' },
-        { label:'경영진단과 실행 로드맵',    desc:'무엇을 보고 어떻게 정하는가', href:'../solutions/diagnosis-roadmap/' },
-        { label:'AI·DX 업무 운영체계(AX)',  desc:'도구 도입과 무엇이 다른가', href:'../solutions/ax-operations/' },
-        { label:'정부지원사업 활용',        desc:'선정보다 먼저 정할 것',     href:'../solutions/government-support/' }
-      ] },
+    { id:'documents', label:'이메일', desc:'jacobliu@workstong.com',
+      hit:[57.5, 76.5, 25.5, 13.5], tip:'up', dot:[72.8, 84.5], href:'mailto:jacobliu@workstong.com' },
 
-    { id:'phone', label:'문의', desc:'상담 문의·전화·이메일',
-      hit:[78.2, 61, 7, 17.5], tip:'up',
-      menu:[
-        { label:'상담 문의하기', desc:'상담 문의·회사소개서 요청', href:'../contact/' },
-        { label:'전화하기',     desc:'010-8999-6359',          href:'tel:+821089996359' },
-        { label:'이메일 보내기', desc:'jacobliu@workstong.com', href:'mailto:jacobliu@workstong.com' }
-      ] },
+    { id:'phone', label:'전화', desc:'010-8999-6359',
+      hit:[78.2, 61, 7, 17.5], tip:'up', dot:[81.2, 74.4], href:'tel:+821089996359' },
 
     { id:'calendar', label:'미팅 예약', desc:'커피챗·미팅 일정 잡기 (새 창)',
-      hit:[85.4, 57, 13.2, 18.5], tip:'up', href:'https://calendar.app.google/JuNuAFzf13dR8cS29', external:true }
+      hit:[85.4, 57, 13.2, 18.5], tip:'up', dot:[92, 71], href:'https://calendar.app.google/JuNuAFzf13dR8cS29', external:true }
   ],
 
   /* 모바일 족자 — 이미지에 그려진 7개 메뉴와 1:1 (순서 변경 금지)

@@ -7,6 +7,13 @@
   var HUB = window.TONG_HUB;
   if (!HUB) { document.documentElement.classList.add('hub-noimg'); return; }
 
+  /* AI 질문 메뉴: href의 {ask}를 고정 질문(URL 인코딩)으로 바꾼다 */
+  HUB.objects.forEach(function (o) {
+    if (o.ask && o.menu) o.menu.forEach(function (m) {
+      m.href = m.href.replace('{ask}', encodeURIComponent(o.ask));
+    });
+  });
+
   var doc = document;
   var stage = doc.getElementById('stage');
   var scrollhub = doc.getElementById('scrollhub');
@@ -66,7 +73,7 @@
 
   function placeTip(o) {
     var obj = o.__obj, hit = o.querySelector('.hit');
-    tip.innerHTML = '<b>' + esc(obj.label) + '</b><span>' + esc(obj.desc) + '</span>' +
+    tip.innerHTML = '<b>' + esc(obj.label) + '</b>' + (obj.desc ? '<span>' + esc(obj.desc) + '</span>' : '') +
       (obj.menu ? '<em>메뉴 ' + obj.menu.length + '개 · 클릭해서 열기</em>' : '');
     tip.className = 'tip on'; tipOwner = o;
     var s = stage.getBoundingClientRect(), r = hit.getBoundingClientRect();
@@ -150,7 +157,7 @@
       var o;
       if (obj.menu) {
         o = el('button', { type: 'button', class: 'o', style: style, 'aria-haspopup': 'true', 'aria-expanded': 'false',
-          'aria-controls': 'hub-sub', 'aria-label': obj.label + ' — ' + obj.desc + ' (하위 메뉴 ' + obj.menu.length + '개)' });
+          'aria-controls': 'hub-sub', 'aria-label': obj.label + (obj.desc ? ' — ' + obj.desc : '') + ' (하위 메뉴 ' + obj.menu.length + '개)' });
         o.addEventListener('click', function (e) {
           e.preventDefault();
           if (openBtn === o) closeSub(false);
@@ -162,7 +169,7 @@
       } else {
         var at = linkAttrs(obj.href, obj.external);
         at.class = 'o'; at.style = style;
-        at['aria-label'] = obj.label + ' — ' + obj.desc;
+        at['aria-label'] = obj.label + (obj.desc ? ' — ' + obj.desc : '') + (at.target ? ' (새 창)' : '');
         at['data-hub-obj'] = obj.id; at['data-hub-menu'] = obj.label;
         o = el('a', at);
         if (coarse) {   /* 터치 화면의 PC형 배치: 첫 탭 = 강조·설명, 두 번째 탭 = 이동 */
@@ -180,6 +187,8 @@
       o.__obj = obj;
       o.setAttribute('data-obj', obj.id);
       o.appendChild(hit);
+      var d = obj.dot || [cx, cy];
+      o.appendChild(el('i', { class: 'dot', 'aria-hidden': 'true', style: 'left:' + d[0] + '%;top:' + d[1] + '%' }));
       o.addEventListener('mouseover', function () { if (openBtn !== o) placeTip(o); });
       o.addEventListener('mouseout', function (e) { if (!o.contains(e.relatedTarget)) hideTip(o); });
       o.addEventListener('focus', function () { if (openBtn !== o) placeTip(o); });
@@ -200,7 +209,8 @@
       else if (e.key === 'Escape') { e.preventDefault(); closeSub(true); }
     });
     sub.addEventListener('focusout', function (e) {
-      if (openBtn && e.relatedTarget && !sub.contains(e.relatedTarget) && e.relatedTarget !== openBtn) closeSub(false);
+      var t = e.relatedTarget;
+      if (openBtn && t && !sub.contains(t) && t !== openBtn) closeSub(false);
     });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openBtn) closeSub(true); });
     doc.addEventListener('click', function (e) {
