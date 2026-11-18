@@ -7,11 +7,12 @@
   var HUB = window.TONG_HUB;
   if (!HUB) { document.documentElement.classList.add('hub-noimg'); return; }
 
-  /* AI 질문 메뉴: href의 {ask}를 고정 질문(URL 인코딩)으로 바꾼다 */
+  /* AI 질문: href의 {ask}를 고정 질문(URL 인코딩)으로 바꾼다 */
   HUB.objects.forEach(function (o) {
-    if (o.ask && o.menu) o.menu.forEach(function (m) {
-      m.href = m.href.replace('{ask}', encodeURIComponent(o.ask));
-    });
+    if (!o.ask) return;
+    var q = encodeURIComponent(o.ask);
+    if (o.href) o.href = o.href.replace('{ask}', q);
+    if (o.menu) o.menu.forEach(function (m) { m.href = m.href.replace('{ask}', q); });
   });
 
   var doc = document;

@@ -14,7 +14,7 @@
        menu    복수 목적지면 [{label, desc, href}] 배열 → 작은 하위 메뉴
        external true면 새 창 (외부 사이트)
        dot     [x, y]  작은 강조점 위치(장면 대비 %). 없으면 사물 중앙
-       ask     AI 질문 메뉴용 고정 질문 (menu href의 {ask} 자리에 URL 인코딩되어 들어감)
+       ask     AI 고정 질문 (href의 {ask} 자리에 URL 인코딩되어 들어감)
 
    ▸ scroll : 모바일 족자 이미지 위의 투명 링크.
        족자 이미지에 글자가 그려져 있으므로 이미지와 같은 순서·같은 대상만 둔다.
@@ -40,17 +40,10 @@ window.TONG_HUB = {
     { id:'vase', label:'TONG 소개', desc:'경영전환연구소 통 TONG',
       hit:[41.8, 10, 8.8, 23.5], tip:'down', dot:[46.2, 29.5], href:'../tong/' },
 
-    { id:'frame', label:'내 AI에게 유영준 물어보기', desc:'ChatGPT · Claude · Gemini',
+    { id:'frame', label:'ChatGPT에게 유영준 물어보기', desc:'질문이 입력된 채 새 창으로 열립니다',
       hit:[51.8, 11.3, 10.6, 22.4], tip:'down', dot:[57.1, 30.5],
       ask:'경영전환연구소의 유영준 소장에 대해 알려주고 나에게 어떤 도움을 줄 수 있는지 알려줘',
-      menu:[
-        { label:'ChatGPT에게 물어보기', desc:'질문이 입력된 채 열립니다 · 전송만 누르면 답변',
-          href:'https://chatgpt.com/?q={ask}', external:true },
-        { label:'Claude에게 물어보기',  desc:'질문이 입력된 채 열립니다 · 전송만 누르면 답변',
-          href:'https://claude.ai/new?q={ask}', external:true },
-        { label:'Gemini에게 물어보기',  desc:'구글 AI 모드에서 바로 답변',
-          href:'https://www.google.com/search?udm=50&q={ask}', external:true }
-      ] },
+      href:'https://chatgpt.com/?q={ask}', external:true },
 
     { id:'monitor-left', label:'링크드인',
       hit:[33.7, 35.8, 18.6, 20], tip:'up', dot:[43, 52], href:'https://www.linkedin.com/in/bxlab', external:true },
