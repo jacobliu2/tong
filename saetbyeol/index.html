@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#2b2a45"><title>샛별</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#2b2a45,#5b4a6b 62%,#c98f86);color:#fdf3ea;font-family:"Gowun Batang","Noto Serif KR",serif}
+form{width:min(320px,86vw);text-align:center}.s{width:9px;height:9px;border-radius:50%;background:#fff6dc;box-shadow:0 0 22px 7px rgba(255,240,200,.55);margin:0 auto 54px}
+label{display:block;margin-bottom:14px}input[type=password],input[type=text]{width:100%;padding:13px 14px;font-size:1rem;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:rgba(20,18,40,.35);color:#fff;text-align:center}
+input:focus-visible,button:focus-visible{outline:2px solid #ffe9b8;outline-offset:2px}button{margin-top:14px;width:100%;padding:13px;font:inherit;border:0;border-radius:8px;background:#fdf3ea;color:#3e342e;cursor:pointer}button:disabled{opacity:.6}
+.v{display:flex;gap:8px;justify-content:center;align-items:center;margin:12px 0 0;font-size:.9rem}#m{min-height:3.2em;margin-top:16px;line-height:1.6;font-size:.95rem}</style></head><body>
+<form id="f"><div class="s" aria-hidden="true"></div><label for="p">비밀번호를 넣어 주세요</label><input id="p" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><label class="v"><input type="checkbox" id="sh">글자 보기</label><button id="b">열기</button><div id="m" role="status"></div></form>
+<script>
+const $=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),say=s=>$('m').textContent=s;
+const db=()=>new Promise((r,j)=>{const q=indexedDB.open('saetbyeol',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const tx=async(m,f)=>{const d=await db();const v=await new Promise((r,j)=>{const t=d.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>r(q.result);t.onerror=()=>j(t.error)});d.close();return v};
+$('sh').onchange=e=>$('p').type=e.target.checked?'text':'password';
+let sw=null;
+if(!('serviceWorker'in navigator)||!crypto.subtle)say('이 브라우저에서는 열 수 없습니다. 크롬이나 삼성 인터넷의 일반 창으로 열어 주세요.');
+else sw=(async()=>{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
+ if(!navigator.serviceWorker.controller)await new Promise(r=>{navigator.serviceWorker.addEventListener('controllerchange',r,{once:true});setTimeout(r,1500)});
+ if(await tx('readonly',s=>s.get('k'))&&!sessionStorage.getItem('again')){sessionStorage.setItem('again','1');location.reload()}})().catch(()=>say('준비하지 못했습니다. 새로 고침해 주세요.'));
+$('f').onsubmit=async e=>{e.preventDefault();if(!sw)return;$('b').disabled=true;say('여는 중…');
+ let j;try{const r=await fetch('key.json',{cache:'no-store'});if(!r.ok)throw 0;j=await r.json()}catch(_){say('자물쇠 파일을 받지 못했습니다. 인터넷 연결을 확인해 주세요.');$('b').disabled=false;return}
+ try{const pw=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim().normalize('NFC')),'PBKDF2',false,['deriveKey']);
+ const kk=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(j.salt),iterations:j.iter},pw,{name:'AES-GCM',length:256},false,['decrypt']);
+ const w=un(j.key);let raw;try{raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:w.slice(0,12)},kk,w.slice(12))}catch(_){say('비밀번호가 맞지 않습니다.');$('b').disabled=false;$('p').select();return}
+ const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);await sw;await tx('readwrite',s=>s.put({key,kid:j.kid},'k'));
+ await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;navigator.serviceWorker.controller.postMessage('key',[c.port2]);setTimeout(r,1500)});
+ sessionStorage.setItem('again','1');location.reload()}catch(_){say('열지 못했습니다. 새로 고침한 뒤 다시 해 주세요.');$('b').disabled=false}};
+</script></body></html>
